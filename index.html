@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MBTI Personality Test</title>
+<meta name="claude:search" content="A 76-question MBTI-style personality quiz. You answer on a five-point scale and get a four-letter type with Assertive or Turbulent identity, a type emblem, and twelve trait scores with distribution curves. Similar to 16Personalities.">
+<style>
+:root{--bg:#f6f8f9;--card:#fff;--tx:#1b2a33;--mu:#6b7c86;--ac:#347a90;--ln:#dde4e8;--cv:#e9ecee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--card:#18232a;--tx:#e8eef1;--mu:#93a4ad;--ac:#5fb0c8;--ln:#2b3a43;--cv:#2a373f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:22px}
+h1{font-size:1.6rem;margin:0 0 8px}h2{font-size:1.15rem;margin:26px 0 10px}
+p{color:var(--mu)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:600}
+.bar{height:8px;background:var(--cv);border-radius:9px;overflow:hidden;margin:6px 0 18px}.bar i{display:block;height:100%;background:var(--ac)}
+.q{font-size:1.2rem;font-weight:600;margin:18px 0 22px;min-height:3.2em}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:13px;text-align:left}
+.opt:hover,.opt.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card))}
+.nav{display:flex;justify-content:space-between;margin-top:16px;color:var(--mu);font-size:.9rem}
+.nav button{background:none;border:0;color:var(--ac);padding:6px}
+.type{font-size:3rem;font-weight:800;color:var(--ac);letter-spacing:.04em;margin:0}
+.dim{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.tr b{font-size:.95rem}.tr small{color:var(--mu);display:block}
+svg{width:100%;height:auto;display:block}
+.legend{font-size:.85rem;color:var(--mu);display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ac);margin-right:6px}
+</style></head><body><main><div class="card" id="app"></div></main>
+<script>
+const Q=[
+["E","You enjoy starting conversations with strangers."],["E","You feel energized after time in a big group."],["E","You think out loud and talk things through."],["E","You are usually the one organizing social plans."],["E","You feel comfortable being the center of attention."],["E","You make friends easily."],
+["I","You need alone time to recharge."],["I","You prefer deep one-on-one talks to parties."],["I","You think carefully before speaking."],["I","You often feel drained after social events."],["I","You tend to keep your inner thoughts private."],["I","You prefer a small circle of close friends."],
+["S","You trust facts and experience over hunches."],["S","You prefer practical, step-by-step instructions."],["S","You focus on what is real and present."],["S","You notice small details others miss."],["S","You prefer proven methods to experimenting."],["S","You like concrete examples more than abstract theories."],
+["N","You often get lost in ideas and possibilities."],["N","You enjoy theorizing about the future."],["N","You look for hidden meanings and patterns."],["N","You get bored with routine tasks."],["N","You trust your gut feeling about what might happen."],["N","You enjoy abstract or philosophical debates."],
+["T","You decide with logic rather than emotion."],["T","You value being right more than being liked."],["T","You’d rather be honest than tactful."],["T","You stay objective in arguments."],["T","You analyze problems before considering feelings."],["T","Fairness matters more to you than mercy."],
+["F","You consider how others will feel before deciding."],["F","You are easily moved by others’ struggles."],["F","You value harmony over winning an argument."],["F","You tend to take criticism personally."],["F","Your values guide your choices more than logic."],["F","You go out of your way to avoid hurting people."],
+["J","You keep your space and schedule organized."],["J","You like to finish tasks well before deadlines."],["J","You feel better with a clear plan."],["J","You make lists and stick to them."],["J","You dislike last-minute changes."],["J","You like decisions settled quickly."],
+["P","You prefer to keep your options open."],["P","You work best under deadline pressure."],["P","You like to improvise instead of planning."],["P","You often start projects and leave them unfinished."],["P","You adapt easily when plans change."],["P","Your workspace is usually messy."],
+["A","You rarely worry about what others think of you."],["A","You stay calm under pressure."],["X","You often worry about making mistakes."],["X","You are hard on yourself after setbacks."],
+["perf","You hold your work to extremely high standards."],["perf","Small flaws in your work bother you."],
+["amb","You set big goals for your career."],["amb","You want to be the best in your field."],
+["mot","You start tasks without needing to be pushed."],["mot","You find it easy to keep energy for your goals."],
+["lead","You step up when a group needs direction."],["lead","You’d like to be in charge of a team."],
+["res","You bounce back quickly from setbacks."],["res","Failure makes you try harder."],
+["conf","You believe in your abilities."],["conf","You speak up even when others may disagree."],
+["grit","You keep going on long-term goals despite boredom."],["grit","You finish what you start."],
+["ctrl","You feel you shape your own life."],["ctrl","What happens to you mostly depends on your own choices."],
+["auth","You act the same around everyone."],["auth","You say what you really think."],
+["loy","You stick by people through hard times."],["loy","You keep promises no matter what."],
+["alt","You enjoy helping others without reward."],["alt","You give time or money readily."],
+["eq","You easily sense other people’s moods."],["eq","You manage your own emotions well."]];
+const TR=[["perf","Perfectionism"],["amb","Ambition"],["mot","Motivation"],["lead","Desire to Lead"],["res","Resilience"],["conf","Confidence"],["grit","Grit"],["ctrl","Sense of Control"],["auth","Authenticity"],["loy","Loyalty"],["alt","Altruism"],["eq","Emotional Intelligence"]];
+const NM={ISTJ:"Logistician",ISFJ:"Defender",INFJ:"Advocate",INTJ:"Architect",ISTP:"Virtuoso",ISFP:"Adventurer",INFP:"Mediator",INTP:"Logician",ESTP:"Entrepreneur",ESFP:"Entertainer",ENFP:"Campaigner",ENTP:"Debater",ESTJ:"Executive",ESFJ:"Consul",ENFJ:"Protagonist",ENTJ:"Commander"};
+const DIM=[["E","I","Extraverted","Introverted"],["S","N","Observant","Intuitive"],["T","F","Thinking","Feeling"],["J","P","Judging","Prospecting"],["A","X","Assertive","Turbulent"]];
+const L=["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+let order=Q.map((_,i)=>i).sort(()=>Math.random()-.5),ans={},i=0;
+const app=document.getElementById("app");
+function intro(){app.innerHTML=`<h1>MBTI Personality Test</h1><p>${Q.length} statements. Answer honestly using the five-point scale. You’ll get your 4-letter type with Assertive/Turbulent identity, plus 12 extra trait scores: perfectionism, ambition, motivation, leadership, resilience, confidence, grit, sense of control, authenticity, loyalty, altruism and emotional intelligence.</p><button class="btn" id="go">Start test</button><p style="font-size:.8rem;margin-top:18px">For fun and self-reflection; not a clinical or scientific assessment.</p>`;document.getElementById("go").onclick=()=>{i=0;show()}}
+function show(){if(i>=order.length)return result();const q=Q[order[i]];
+app.innerHTML=`<div class="nav" style="margin:0"><span>Question ${i+1} of ${order.length}</span><span>${Math.round(i/order.length*100)}%</span></div><div class="bar"><i style="width:${i/order.length*100}%"></i></div><div class="q">${q[1]}</div><div class="opts">${L.map((t,v)=>`<button class="opt ${ans[order[i]]===v?"on":""}" data-v="${v}">${t}</button>`).join("")}</div><div class="nav"><button id="bk" ${i?"":"disabled style='opacity:.3'"}>← Back</button><button id="rs">Restart</button></div>`;
+app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ans[order[i]]=+b.dataset.v;i++;show()});
+document.getElementById("bk").onclick=()=>{if(i){i--;show()}};document.getElementById("rs").onclick=()=>{ans={};i=0;intro()}}
+function score(a,b){let s=0,n=0;Q.forEach((q,k)=>{if(q[0]===a){s+=ans[k];n++}else if(q[0]===b){s+=4-ans[k];n++}});return s/(4*n)*100}
+function curve(p){const mu=62,sd=21,f=x=>Math.exp(-((x-mu)**2)/(2*sd*sd))*(1+.12*Math.sin(x/5))+.02;let d="M0,100",pts=[];for(let x=0;x<=100;x+=2){pts.push(`L${x*2},${100-f(x)*85}`)}
+const y=100-f(p)*85;return `<svg viewBox="0 0 200 118"><path d="${d} ${pts.join(" ")} L200,100 Z" fill="var(--cv)" stroke="var(--mu)" stroke-width=".8"/><line x1="${p*2}" x2="${p*2}" y1="8" y2="100" stroke="var(--mu)" stroke-width=".6"/><circle cx="${p*2}" cy="${y}" r="4.5" fill="var(--ac)"/><line x1="0" x2="200" y1="100" y2="100" stroke="var(--mu)" stroke-width=".8"/><g fill="var(--mu)" font-size="8" text-anchor="middle"><text x="50" y="112">25%</text><text x="100" y="112">50%</text><text x="150" y="112">75%</text></g></svg>`}
+const GR={NT:["Analyst","#7c5cbf",a=>`<path d="M60 8 L106 34 V86 L60 112 L14 86 V34 Z" ${a}/>`],NF:["Diplomat","#2f9e6b",a=>`<circle cx="60" cy="60" r="50" ${a}/>`],SJ:["Sentinel","#347a90",a=>`<path d="M60 8 L108 26 V62 C108 90 86 106 60 114 C34 106 12 90 12 62 V26 Z" ${a}/>`],SP:["Explorer","#d9a21b",a=>`<path d="M60 6 L114 60 L60 114 L6 60 Z" ${a}/>`]};
+function emblem(c){const g=c[1]==="N"?(c[2]==="T"?"NT":"NF"):(c[3]==="J"?"SJ":"SP"),[n,col,sh]=GR[g];return `<div style="text-align:center;margin-bottom:14px"><svg viewBox="0 0 120 120" style="width:130px;margin:0 auto" role="img" aria-label="${c} emblem">${sh(`fill="${col}"`)}<g transform="translate(60 60) scale(.82) translate(-60 -60)">${sh('fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"')}</g><text x="60" y="69" text-anchor="middle" fill="#fff" font-size="27" font-weight="800" font-family="system-ui,sans-serif">${c}</text></svg><div style="color:var(--mu);font-size:.9rem">${n} group</div></div>`}
+function result(){let code="",bars="";
+DIM.forEach(([a,b,na,nb],k)=>{const p=score(a,b),w=p>=50?a:b;if(k<4)code+=w;const pc=Math.round(p>=50?p:100-p);
+bars+=`<div style="margin-top:12px"><div class="dim"><span style="${w===a?"color:var(--ac)":""}">${na} ${w===a?pc+"%":""}</span><span style="${w===b?"color:var(--ac)":""}">${w===b?pc+"%":""} ${nb}</span></div><div class="bar" style="margin:5px 0 0;direction:${w===a?"ltr":"ltr"}"><i style="width:${p}%"></i></div></div>`});
+const id=score("A","X")>=50?"A":"T";
+const tr=TR.map(([k,n])=>{let s=0,c=0;Q.forEach((q,j)=>{if(q[0]===k){s+=ans[j];c++}});const p=Math.round(s/(4*c)*100);return `<div class="tr"><b>${n}</b><small>You: ${p}%</small>${curve(p)}</div>`}).join("");
+app.innerHTML=`${emblem(code)}<p style="margin:0">Your personality type</p><p class="type">${code}-${id}</p><b>${NM[code]} · ${id==="A"?"Assertive":"Turbulent"}</b>${bars}<h2>Trait results</h2><div class="legend"><span><span class="dot"></span>You</span><span>▲ Typical distribution</span></div><div class="grid">${tr}</div><div style="margin-top:24px"><button class="btn" id="rt">Retake test</button></div>`;
+document.getElementById("rt").onclick=()=>{ans={};order.sort(()=>Math.random()-.5);i=0;intro()};scrollTo(0,0)}
+intro();
+</script></body></html>
